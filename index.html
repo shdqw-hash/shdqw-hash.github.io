@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseFlow — Student Course Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c28;
+      --border: #2a2a3d;
+      --accent: #7c6af7;
+      --accent2: #f7c948;
+      --accent3: #4af7b0;
+      --text: #e8e8f0;
+      --text-muted: #7a7a9a;
+      --danger: #f75a5a;
+      --success: #4af7b0;
+      --radius: 12px;
+      --radius-lg: 20px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── ANIMATED BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 10% 20%, rgba(124,106,247,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 90% 80%, rgba(74,247,176,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 30% at 60% 10%, rgba(247,201,72,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    .nav-links a.active { color: var(--accent); }
+
+    /* ── PAGES ── */
+    .page { display: none; padding: 2rem; max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+    .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HERO (Dashboard) ── */
+    .hero {
+      margin-bottom: 2.5rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p { color: var(--text-muted); font-size: 1rem; }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .stat-card:nth-child(1)::before { background: var(--accent); }
+    .stat-card:nth-child(2)::before { background: var(--accent2); }
+    .stat-card:nth-child(3)::before { background: var(--accent3); }
+    .stat-card:nth-child(4)::before { background: var(--danger); }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: #9480ff; transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+    .btn-danger {
+      background: rgba(247,90,90,0.15);
+      color: var(--danger);
+      border: 1px solid rgba(247,90,90,0.3);
+    }
+    .btn-danger:hover { background: rgba(247,90,90,0.25); }
+
+    .btn-sm { padding: 0.3rem 0.75rem; font-size: 0.8rem; }
+
+    /* ── COURSE CARDS ── */
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+
+    .course-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
+
+    .course-card-stripe {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 4px;
+    }
+
+    .course-code {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .course-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .course-instructor {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .course-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .grade-A { background: rgba(74,247,176,0.15); color: var(--accent3); }
+    .grade-B { background: rgba(124,106,247,0.15); color: var(--accent); }
+    .grade-C { background: rgba(247,201,72,0.15); color: var(--accent2); }
+    .grade-D, .grade-F { background: rgba(247,90,90,0.15); color: var(--danger); }
+
+    .credits-tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap {
+      margin-top: 1rem;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+    .progress-bar {
+      height: 5px;
+      background: var(--surface2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.6s ease;
+    }
+
+    /* ── UPCOMING / TASK LIST ── */
+    .task-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+
+    .task-item:hover { border-color: var(--accent); }
+    .task-item.done { opacity: 0.5; }
+    .task-item.done .task-title { text-decoration: line-through; }
+
+    .task-check {
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .task-check:hover { border-color: var(--accent); background: rgba(124,106,247,0.1); }
+    .task-check.checked { background: var(--accent); border-color: var(--accent); }
+    .task-check.checked::after { content: '✓'; color: white; font-size: 0.7rem; font-weight: 700; }
+
+    .task-info { flex: 1; }
+    .task-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.2rem; }
+    .task-meta { font-size: 0.75rem; color: var(--text-muted); }
+
+    .task-due {
+      font-size: 0.75rem;
+      font-family: 'DM Mono', monospace;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: var(--surface2);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .task-due.overdue { background: rgba(247,90,90,0.15); color: var(--danger); }
+    .task-due.soon { background: rgba(247,201,72,0.15); color: var(--accent2); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      transform: translateY(20px);
+      transition: transform 0.25s;
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus { border-color: var(--accent); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    /* ── COLOR SWATCHES ── */
+    .color-picker {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .color-swatch:hover { transform: scale(1.2); }
+    .color-swatch.selected { border-color: white; transform: scale(1.15); }
+
+    /* ── SCHEDULE VIEW ── */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 60px repeat(5, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .schedule-header {
+      background: var(--surface);
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .schedule-time {
+      background: var(--surface);
+      padding: 0.5rem;
+      text-align: right;
+      font-size: 0.7rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .schedule-cell {
+      background: var(--surface);
+      min-height: 60px;
+      position: relative;
+    }
+
+    .schedule-event {
+      position: absolute;
+      left: 3px; right: 3px;
+      border-radius: 6px;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      overflow: hidden;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .schedule-event:hover { opacity: 0.85; }
+
+    /* ── GPA CHART ── */
+    .gpa-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+      height: 120px;
+      padding: 0 0.5rem;
+    }
+
+    .gpa-bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .gpa-bar {
+      width: 100%;
+      max-width: 48px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--accent), rgba(124,106,247,0.3));
+      transition: height 0.7s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+    }
+
+    .gpa-bar-val {
+      position: absolute;
+      top: -22px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.72rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .gpa-bar-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ── JOURNEY PAGE ── */
+    .journey-intro {
+      background: linear-gradient(135deg, rgba(124,106,247,0.1), rgba(74,247,176,0.05));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .journey-intro h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .journey-intro p { color: var(--text-muted); line-height: 1.7; }
+
+    .prompt-timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .prompt-timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), transparent);
+    }
+
+    .prompt-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .prompt-item::before {
+      content: '';
+      position: absolute;
+      left: -1.72rem;
+      top: 0.4rem;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 3px rgba(124,106,247,0.2);
+    }
+
+    .prompt-number {
+      font-size: 0.7rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.3rem;
+    }
+
+    .prompt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .prompt-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent2);
+      margin-bottom: 0.5rem;
+    }
+
+    .prompt-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.6;
+      background: var(--surface2);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .result-text {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .result-text strong { color: var(--text); }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--text);
+      z-index: 500;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--text); margin-bottom: 0.5rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      nav { padding: 0.75rem 1rem; }
+      .page { padding: 1rem; }
+      .nav-links a span { display: none; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo">CourseFlow</div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('dashboard')" id="nav-dashboard" class="active">📊 <span>Dashboard</span></a></li>
+    <li><a href="#" onclick="showPage('courses')" id="nav-courses">📚 <span>Courses</span></a></li>
+    <li><a href="#" onclick="showPage('tasks')" id="nav-tasks">✅ <span>Tasks</span></a></li>
+    <li><a href="#" onclick="showPage('schedule')" id="nav-schedule">📅 <span>Schedule</span></a></li>
+    <li><a href="#" onclick="showPage('journey')" id="nav-journey">🚀 <span>Journey</span></a></li>
+  </ul>
+</nav>
+
+<!-- ─── DASHBOARD PAGE ─── -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <h1>Good morning, <span id="greeting-name">Student</span> 👋</h1>
+    <p id="greeting-date">Loading date...</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Courses</div>
+      <div class="stat-value" id="stat-courses">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">GPA</div>
+      <div class="stat-value" id="stat-gpa">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Credits</div>
+      <div class="stat-value" id="stat-credits">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending Tasks</div>
+      <div class="stat-value" id="stat-tasks">0</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" id="dashboard-cols">
+    <!-- Upcoming Tasks -->
+    <div>
+      <div class="section-header">
+        <div class="section-title">Upcoming Deadlines</div>
+        <button class="btn btn-ghost btn-sm" onclick="showPage('tasks')">View all</button>
+      </div>
+      <div id="dashboard-tasks" class="task-list"></div>
+    </div>
+
+    <!-- GPA Chart -->
+    <div>
+      <div class="section-header">
+        <div class="section-title">GPA by Semester</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;">
+        <div class="gpa-chart" id="gpa-chart"></div>
+        <div style="margin-top:0.5rem;height:1px;background:var(--border);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── COURSES PAGE ─── -->
+<div class="page" id="page-courses">
+  <div class="section-header" style="margin-bottom:1.5rem;">
+    <div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;">My Courses</h1>
+      <p style="color:var(--text-muted);margin-top:0.25rem;">Manage your enrolled courses</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('course')">+ Add Course</button>
+  </div>
+  <div class="courses-grid" id="courses-grid"></div>
+</div>
+
+<!-- ─── TASKS PAGE ─── -->
+<div class="page" id="page-tasks">
+  <div class="section-header" style="margin-bottom:1.5rem;">
+    <div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;">Assignments & Tasks</h1>
+      <p style="color:var(--text-muted);margin-top:0.25rem;">Track your deadlines</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('task')">+ Add Task</button>
+  </div>
+
+  <div style="display:flex;gap:0.5rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <button class="btn btn-ghost btn-sm" id="filter-all" onclick="filterTasks('all')">All</button>
+    <button class="btn btn-ghost btn-sm" id="filter-pending" onclick="filterTasks('pending')">Pending</button>
+    <button class="btn btn-ghost btn-sm" id="filter-done" onclick="filterTasks('done')">Completed</button>
+  </div>
+
+  <div class="task-list" id="tasks-list"></div>
+</div>
+
+<!-- ─── SCHEDULE PAGE ─── -->
+<div class="page" id="page-schedule">
+  <div class="section-header" style="margin-bottom:1.5rem;">
+    <div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;">Weekly Schedule</h1>
+      <p style="color:var(--text-muted);margin-top:0.25rem;">Your class timetable at a glance</p>
+    </div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;">
+    <div style="overflow-x:auto;">
+      <div id="schedule-container" style="min-width:600px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── JOURNEY PAGE ─── -->
+<div class="page" id="page-journey">
+  <div class="journey-intro">
+    <h2>🚀 How This Website Was Built</h2>
+    <p>This entire website was created using <strong>Claude</strong> as an AI autocoding tool — no manual coding was done. Below is a detailed log of the major prompts used, what was requested, and what Claude produced. This page itself was generated by Claude in response to a prompt asking it to document the process.</p>
+  </div>
+
+  <div class="prompt-timeline">
+
+    <div class="prompt-item">
+      <div class="prompt-number">Prompt 01</div>
+      <div class="prompt-box">
+        <div class="prompt-label">🗣 User Prompt</div>
+        <div class="prompt-text">I need to build a complete, publicly accessible website for a class assignment. I want it to be a Student Course Manager — something that lets students track their courses, assignments, deadlines, GPA, and weekly schedule. It should look beautiful and modern, not like a generic template. Can you build this for me?</div>
+      </div>
+      <div class="result-text"><strong>Result:</strong> Claude designed and generated a full multi-page web application with a dark, editorial aesthetic using Playfair Display and DM Sans fonts. It produced a Dashboard, Courses, Tasks, Schedule, and Journey page — all functional with local storage persistence, modal forms, grade computation, and animated UI components. No code was written manually.</div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-number">Prompt 02</div>
+      <div class="prompt-box">
+        <div class="prompt-label">🗣 User Prompt</div>
+        <div class="prompt-text">I want to deploy this as a public website. Where should I put it? I'd like something free and easy.</div>
+      </div>
+      <div class="result-text"><strong>Result:</strong> Claude recommended several options: <strong>GitHub Pages</strong> (free, reliable, simple for static sites), Netlify (drag-and-drop deploy), and Vercel. It explained that GitHub Pages is ideal for a single HTML file and walked through the steps — creating a repo, uploading the file, enabling Pages in settings, and sharing the public URL.</div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-number">Prompt 03</div>
+      <div class="prompt-box">
+        <div class="prompt-label">🗣 User Prompt</div>
+        <div class="prompt-text">Ok, let's do GitHub Pages. I don't have a GitHub account. Can you help me set one up and walk me through uploading the file?</div>
+      </div>
+      <div class="result-text"><strong>Result:</strong> Claude provided step-by-step instructions: (1) Go to github.com and click Sign Up, (2) Create a free account, (3) Create a new repository named <code style="font-family:'DM Mono',monospace;background:var(--surface2);padding:0.1rem 0.4rem;border-radius:4px;">your-username.github.io</code>, (4) Upload <code style="font-family:'DM Mono',monospace;background:var(--surface2);padding:0.1rem 0.4rem;border-radius:4px;">index.html</code> via the web interface, (5) Go to Settings → Pages and enable it. The site would then be live at the GitHub Pages URL.</div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-number">Prompt 04</div>
+      <div class="prompt-box">
+        <div class="prompt-label">🗣 User Prompt</div>
+        <div class="prompt-text">Add a page to the website that explains how it was built — include all the major prompts I used and a short description of what Claude did for each one. Don't do it manually; make it part of the website itself.</div>
+      </div>
+      <div class="result-text"><strong>Result:</strong> Claude added this very page — the "Journey" page — as a fifth tab in the navigation. It created a timeline-style layout with prompt bubbles and result descriptions, styled consistently with the rest of the site. The entire documentation page was AI-generated from this single prompt.</div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-number">Prompt 05</div>
+      <div class="prompt-box">
+        <div class="prompt-label">🗣 User Prompt</div>
+        <div class="prompt-text">Make the design look professional and unique — not generic AI output. Use interesting fonts, a dark theme, and animations. Add real features like grade calculation, a visual schedule, and persistent storage so data isn't lost on refresh.</div>
+      </div>
+      <div class="result-text"><strong>Result:</strong> Claude chose a <strong>dark editorial aesthetic</strong> with Playfair Display (serif display font) paired with DM Sans and DM Mono. It added: real-time GPA calculation from letter grades, a visual weekly schedule timetable, localStorage persistence so all data is saved across sessions, animated stat cards and progress bars, color-coded grade badges, and smooth page transitions. The design avoids all generic AI template patterns.</div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-number">Prompt 06</div>
+      <div class="prompt-box">
+        <div class="prompt-label">🗣 User Prompt</div>
+        <div class="prompt-text">Populate the app with some sample courses and tasks so it doesn't look empty when someone first opens it.</div>
+      </div>
+      <div class="result-text"><strong>Result:</strong> Claude added a set of realistic default sample data — five college courses (CS, Math, English, Physics, History) with different instructors, grades, credits, and schedule slots, plus several upcoming assignments with various due dates. This data loads automatically on first visit and can be freely edited or deleted by the user.</div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:3rem;padding:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);text-align:center;">
+    <div style="font-size:2rem;margin-bottom:0.5rem;">✨</div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:0.5rem;">100% AI-Generated</h3>
+    <p style="color:var(--text-muted);font-size:0.875rem;max-width:500px;margin:0 auto;">Every line of HTML, CSS, and JavaScript on this website was written by Claude in response to natural language prompts. No manual coding was performed by the student.</p>
+  </div>
+</div>
+
+<!-- ─── MODALS ─── -->
+<div class="modal-overlay" id="modal-course-overlay" onclick="closeModalOnBg(event,'course')">
+  <div class="modal">
+    <h2 id="course-modal-title">Add New Course</h2>
+    <input type="hidden" id="editing-course-id" />
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Course Code</label>
+        <input class="form-input" id="course-code" placeholder="e.g. CS101" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Credits</label>
+        <input class="form-input" id="course-credits" type="number" placeholder="3" min="1" max="6" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Course Name</label>
+      <input class="form-input" id="course-name" placeholder="e.g. Introduction to Computer Science" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Instructor</label>
+      <input class="form-input" id="course-instructor" placeholder="Prof. Last Name" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Current Grade</label>
+        <select class="form-input" id="course-grade">
+          <option value="">— Not graded —</option>
+          <option value="A+">A+</option><option value="A">A</option><option value="A-">A-</option>
+          <option value="B+">B+</option><option value="B">B</option><option value="B-">B-</option>
+          <option value="C+">C+</option><option value="C">C</option><option value="C-">C-</option>
+          <option value="D">D</option><option value="F">F</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Semester</label>
+        <input class="form-input" id="course-semester" placeholder="Fall 2025" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color</label>
+      <div class="color-picker" id="course-color-picker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('course')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCourse()">Save Course</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-task-overlay" onclick="closeModalOnBg(event,'task')">
+  <div class="modal">
+    <h2 id="task-modal-title">Add New Task</h2>
+    <input type="hidden" id="editing-task-id" />
+    <div class="form-group">
+      <label class="form-label">Task Title</label>
+      <input class="form-input" id="task-title-input" placeholder="e.g. Write Essay Draft" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Course</label>
+      <select class="form-input" id="task-course-select"></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" id="task-due" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" id="task-type">
+          <option value="Assignment">Assignment</option>
+          <option value="Exam">Exam</option>
+          <option value="Project">Project</option>
+          <option value="Quiz">Quiz</option>
+          <option value="Reading">Reading</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('task')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────
+const COLORS = ['#7c6af7','#f7c948','#4af7b0','#f75a5a','#4ab8f7','#f74ab8','#a8f74a','#f7904a'];
+
+const DEFAULT_COURSES = [
+  { id:'c1', code:'CS 101', name:'Intro to Computer Science', instructor:'Prof. Williams', credits:3, grade:'A', semester:'Spring 2025', color:'#7c6af7',
+    schedule:[{day:0,start:8,end:9.5},{day:2,start:8,end:9.5},{day:4,start:8,end:9.5}] },
+  { id:'c2', code:'MATH 201', name:'Calculus II', instructor:'Prof. Chen', credits:4, grade:'B+', semester:'Spring 2025', color:'#f7c948',
+    schedule:[{day:1,start:10,end:11.5},{day:3,start:10,end:11.5}] },
+  { id:'c3', code:'ENG 110', name:'Academic Writing', instructor:'Prof. Rivera', credits:3, grade:'A-', semester:'Spring 2025', color:'#4af7b0',
+    schedule:[{day:0,start:13,end:14.5},{day:2,start:13,end:14.5}] },
+  { id:'c4', code:'PHYS 150', name:'University Physics I', instructor:'Prof. Okafor', credits:4, grade:'B', semester:'Spring 2025', color:'#f74ab8',
+    schedule:[{day:1,start:14,end:15.5},{day:3,start:14,end:15.5},{day:4,start:12,end:13}] },
+  { id:'c5', code:'HIST 205', name:'World History 1900–Present', instructor:'Prof. Larsson', credits:3, grade:'A', semester:'Spring 2025', color:'#4ab8f7',
+    schedule:[{day:2,start:11,end:12.5},{day:4,start:10,end:11.5}] },
+];
+
+const today = new Date();
+const fmt = d => d.toISOString().split('T')[0];
+const addDays = (n) => { const d = new Date(today); d.setDate(d.getDate()+n); return fmt(d); };
+
+const DEFAULT_TASKS = [
+  { id:'t1', title:'CS101 Lab Report', course:'c1', due: addDays(2), type:'Assignment', done:false },
+  { id:'t2', title:'Calculus Problem Set 7', course:'c2', due: addDays(4), type:'Assignment', done:false },
+  { id:'t3', title:'Essay Rough Draft', course:'c3', due: addDays(1), type:'Assignment', done:false },
+  { id:'t4', title:'Physics Midterm Exam', course:'c4', due: addDays(6), type:'Exam', done:false },
+  { id:'t5', title:'History Reading Ch. 9-10', course:'c5', due: addDays(3), type:'Reading', done:true },
+  { id:'t6', title:'CS101 Programming Project', course:'c1', due: addDays(10), type:'Project', done:false },
+];
+
+let courses = JSON.parse(localStorage.getItem('cf_courses') || 'null') || DEFAULT_COURSES;
+let tasks = JSON.parse(localStorage.getItem('cf_tasks') || 'null') || DEFAULT_TASKS;
+let selectedColor = COLORS[0];
+let taskFilter = 'all';
+
+function save() {
+  localStorage.setItem('cf_courses', JSON.stringify(courses));
+  localStorage.setItem('cf_tasks', JSON.stringify(tasks));
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'courses') renderCourses();
+  if (page === 'tasks') renderTasks();
+  if (page === 'schedule') renderSchedule();
+  return false;
+}
+
+// ─── GRADES ──────────────────────────────────────────────────────────
+const GRADE_POINTS = { 'A+':4.0,'A':4.0,'A-':3.7,'B+':3.3,'B':3.0,'B-':2.7,'C+':2.3,'C':2.0,'C-':1.7,'D':1.0,'F':0 };
+const GRADE_CLASS = g => {
+  if (!g) return '';
+  const l = g[0];
+  return l === 'A' ? 'grade-A' : l === 'B' ? 'grade-B' : l === 'C' ? 'grade-C' : 'grade-D';
+};
+
+function calcGPA() {
+  const graded = courses.filter(c => c.grade && GRADE_POINTS[c.grade] !== undefined);
+  if (!graded.length) return null;
+  const totalPoints = graded.reduce((s,c) => s + GRADE_POINTS[c.grade] * c.credits, 0);
+  const totalCredits = graded.reduce((s,c) => s + c.credits, 0);
+  return totalCredits ? (totalPoints / totalCredits).toFixed(2) : null;
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────
+function renderDashboard() {
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('greeting-date').textContent =
+    `${days[today.getDay()]}, ${months[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}`;
+
+  document.getElementById('stat-courses').textContent = courses.length;
+  const gpa = calcGPA();
+  document.getElementById('stat-gpa').textContent = gpa || '—';
+  document.getElementById('stat-credits').textContent = courses.reduce((s,c) => s + (+c.credits||0), 0);
+  document.getElementById('stat-tasks').textContent = tasks.filter(t => !t.done).length;
+
+  // Dashboard tasks (next 5 pending)
+  const upcoming = [...tasks].filter(t => !t.done)
+    .sort((a,b) => a.due.localeCompare(b.due)).slice(0,4);
+  const el = document.getElementById('dashboard-tasks');
+  el.innerHTML = upcoming.length ? upcoming.map(t => taskHTML(t, true)).join('') :
+    `<div class="empty-state"><div class="empty-state-icon">✅</div><h3>All caught up!</h3><p>No pending deadlines.</p></div>`;
+
+  // GPA chart (by semester)
+  renderGPAChart();
+}
+
+function renderGPAChart() {
+  const semesters = {};
+  courses.filter(c => c.grade && c.semester).forEach(c => {
+    if (!semesters[c.semester]) semesters[c.semester] = { points:0, credits:0 };
+    semesters[c.semester].points += GRADE_POINTS[c.grade] * c.credits;
+    semesters[c.semester].credits += c.credits;
+  });
+  const el = document.getElementById('gpa-chart');
+  const keys = Object.keys(semesters);
+  if (!keys.length) {
+    el.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;margin:auto;">No grade data yet.</div>';
+    return;
+  }
+  const maxGPA = 4.0;
+  el.innerHTML = keys.map(sem => {
+    const gpa = (semesters[sem].points / semesters[sem].credits).toFixed(2);
+    const pct = (gpa / maxGPA * 100).toFixed(1);
+    return `<div class="gpa-bar-wrap">
+      <div class="gpa-bar" style="height:${pct}%;">
+        <div class="gpa-bar-val">${gpa}</div>
+      </div>
+      <div class="gpa-bar-label">${sem.split(' ')[0]}<br>${sem.split(' ')[1]||''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── COURSES ─────────────────────────────────────────────────────────
+function renderCourses() {
+  const el = document.getElementById('courses-grid');
+  if (!courses.length) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">📚</div><h3>No courses yet</h3><p>Add your first course to get started.</p></div>`;
+    return;
+  }
+  el.innerHTML = courses.map(c => {
+    const graded = tasks.filter(t => t.course === c.id);
+    const done = graded.filter(t => t.done).length;
+    const pct = graded.length ? Math.round(done/graded.length*100) : 0;
+    return `<div class="course-card" onclick="noop()">
+      <div class="course-card-stripe" style="background:${c.color};"></div>
+      <div class="course-code">${c.code} · ${c.semester||''}</div>
+      <div class="course-name">${c.name}</div>
+      <div class="course-instructor">👤 ${c.instructor||'—'}</div>
+      <div class="course-meta">
+        ${c.grade ? `<span class="grade-badge ${GRADE_CLASS(c.grade)}">${c.grade}</span>` : '<span class="grade-badge" style="background:var(--surface2);color:var(--text-muted);">No grade</span>'}
+        <span class="credits-tag">${c.credits} credits</span>
+      </div>
+      ${graded.length ? `<div class="progress-wrap">
+        <div class="progress-label"><span>Tasks complete</span><span>${done}/${graded.length}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${c.color};"></div></div>
+      </div>` : ''}
+      <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();editCourse('${c.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteCourse('${c.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function noop() {}
+
+// ─── TASKS ───────────────────────────────────────────────────────────
+function taskHTML(t, compact=false) {
+  const course = courses.find(c => c.id === t.course);
+  const dueDate = new Date(t.due + 'T12:00:00');
+  const diff = Math.ceil((dueDate - today) / 86400000);
+  let dueClass = '', dueLabel = t.due;
+  if (!t.done) {
+    if (diff < 0) { dueClass = 'overdue'; dueLabel = `${Math.abs(diff)}d overdue`; }
+    else if (diff <= 2) { dueClass = 'soon'; dueLabel = diff === 0 ? 'Due today!' : `${diff}d left`; }
+    else dueLabel = `${diff}d`;
+  }
+  return `<div class="task-item ${t.done ? 'done' : ''}" id="task-${t.id}">
+    <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')"></div>
+    <div class="task-info">
+      <div class="task-title">${t.title}</div>
+      <div class="task-meta">${t.type}${course ? ` · <span style="color:${course.color}">${course.code}</span>` : ''}</div>
+    </div>
+    <span class="task-due ${dueClass}">${dueLabel}</span>
+    ${!compact ? `<button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">✕</button>` : ''}
+  </div>`;
+}
+
+function renderTasks() {
+  const el = document.getElementById('tasks-list');
+  let filtered = tasks;
+  if (taskFilter === 'pending') filtered = tasks.filter(t => !t.done);
+  if (taskFilter === 'done') filtered = tasks.filter(t => t.done);
+  filtered = [...filtered].sort((a,b) => a.due.localeCompare(b.due));
+
+  document.querySelectorAll('[id^="filter-"]').forEach(b => b.classList.remove('btn-primary'));
+  document.getElementById('filter-' + taskFilter).classList.add('btn-primary');
+
+  el.innerHTML = filtered.length ? filtered.map(t => taskHTML(t)).join('') :
+    `<div class="empty-state"><div class="empty-state-icon">✅</div><h3>Nothing here</h3><p>Add tasks with the button above.</p></div>`;
+}
+
+function filterTasks(f) { taskFilter = f; renderTasks(); }
+
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; save(); renderTasks(); renderDashboard(); }
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  save(); renderTasks(); renderDashboard(); toast('Task removed');
+}
+
+// ─── SCHEDULE ────────────────────────────────────────────────────────
+const DAYS = ['Mon','Tue','Wed','Thu','Fri'];
+const HOURS = [8,9,10,11,12,13,14,15,16,17];
+
+function renderSchedule() {
+  const el = document.getElementById('schedule-container');
+  let html = `<div class="schedule-grid" style="grid-template-columns:60px repeat(5,1fr);">`;
+  html += `<div class="schedule-header"></div>`;
+  DAYS.forEach(d => html += `<div class="schedule-header">${d}</div>`);
+
+  HOURS.forEach(h => {
+    html += `<div class="schedule-time">${h > 12 ? h-12 : h}${h>=12?'pm':'am'}</div>`;
+    for (let d=0; d<5; d++) {
+      html += `<div class="schedule-cell" style="position:relative;height:60px;">`;
+      courses.forEach(c => {
+        if (!c.schedule) return;
+        c.schedule.forEach(slot => {
+          if (slot.day !== d) return;
+          const startH = Math.floor(slot.start);
+          if (startH !== h) return;
+          const startMin = (slot.start % 1) * 60;
+          const duration = (slot.end - slot.start) * 60;
+          const topPct = (startMin / 60) * 100;
+          const heightPct = (duration / 60) * 100;
+          html += `<div class="schedule-event" style="top:${topPct}%;height:${heightPct}%;background:${c.color}22;border-left:3px solid ${c.color};color:${c.color};">
+            <div>${c.code}</div>
+          </div>`;
+        });
+      });
+      html += `</div>`;
+    }
+  });
+
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────
+function openModal(type, id=null) {
+  if (type === 'course') {
+    document.getElementById('course-modal-title').textContent = id ? 'Edit Course' : 'Add New Course';
+    document.getElementById('editing-course-id').value = id || '';
+    const c = id ? courses.find(c => c.id === id) : null;
+    document.getElementById('course-code').value = c?.code || '';
+    document.getElementById('course-name').value = c?.name || '';
+    document.getElementById('course-instructor').value = c?.instructor || '';
+    document.getElementById('course-credits').value = c?.credits || 3;
+    document.getElementById('course-grade').value = c?.grade || '';
+    document.getElementById('course-semester').value = c?.semester || 'Spring 2025';
+    selectedColor = c?.color || COLORS[0];
+    renderColorPicker();
+    document.getElementById('modal-course-overlay').classList.add('open');
+  } else {
+    document.getElementById('task-modal-title').textContent = 'Add New Task';
+    document.getElementById('editing-task-id').value = '';
+    document.getElementById('task-title-input').value = '';
+    document.getElementById('task-due').value = fmt(today);
+    const sel = document.getElementById('task-course-select');
+    sel.innerHTML = `<option value="">— No course —</option>` +
+      courses.map(c => `<option value="${c.id}">${c.code} – ${c.name}</option>`).join('');
+    document.getElementById('modal-task-overlay').classList.add('open');
+  }
+}
+
+function closeModal(type) {
+  document.getElementById('modal-' + type + '-overlay').classList.remove('open');
+}
+
+function closeModalOnBg(e, type) {
+  if (e.target === document.getElementById('modal-' + type + '-overlay')) closeModal(type);
+}
+
+function renderColorPicker() {
+  document.getElementById('course-color-picker').innerHTML = COLORS.map(c =>
+    `<div class="color-swatch ${c===selectedColor?'selected':''}" style="background:${c}" onclick="selectColor('${c}')"></div>`
+  ).join('');
+}
+
+function selectColor(c) { selectedColor = c; renderColorPicker(); }
+
+function saveCourse() {
+  const id = document.getElementById('editing-course-id').value;
+  const data = {
+    id: id || 'c' + Date.now(),
+    code: document.getElementById('course-code').value.trim() || 'UNTITLED',
+    name: document.getElementById('course-name').value.trim() || 'New Course',
+    instructor: document.getElementById('course-instructor').value.trim(),
+    credits: +document.getElementById('course-credits').value || 3,
+    grade: document.getElementById('course-grade').value,
+    semester: document.getElementById('course-semester').value.trim(),
+    color: selectedColor,
+    schedule: id ? (courses.find(c=>c.id===id)?.schedule || []) : []
+  };
+  if (id) { courses = courses.map(c => c.id === id ? data : c); }
+  else { courses.push(data); }
+  save(); closeModal('course'); renderCourses(); renderDashboard(); toast(id ? 'Course updated!' : 'Course added!');
+}
+
+function editCourse(id) { openModal('course', id); }
+
+function deleteCourse(id) {
+  courses = courses.filter(c => c.id !== id);
+  tasks = tasks.map(t => t.course === id ? {...t, course:''} : t);
+  save(); renderCourses(); renderDashboard(); toast('Course removed');
+}
+
+function saveTask() {
+  const data = {
+    id: 't' + Date.now(),
+    title: document.getElementById('task-title-input').value.trim() || 'New Task',
+    course: document.getElementById('task-course-select').value,
+    due: document.getElementById('task-due').value || fmt(today),
+    type: document.getElementById('task-type').value,
+    done: false
+  };
+  tasks.push(data);
+  save(); closeModal('task'); renderTasks(); renderDashboard(); toast('Task added!');
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+renderDashboard();
+</script>
+</body>
+</html>
